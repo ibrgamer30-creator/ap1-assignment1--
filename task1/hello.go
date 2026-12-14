@@ -2,38 +2,53 @@ package main
 
 import (
 	"fmt"
+	"strings"
 )
 
-// Factorize returns prime factors of n.
+// Factorize returns the prime factorization of n.
 func Factorize(n int) string {
-	if n < 2 {
+	if n == 1 {
 		return "1 has no prime factors"
 	}
 
-	result := ""
+	if n <= 0 {
+		return "invalid input"
+	}
+
+	var result strings.Builder
 
 	for p := 2; p*p <= n; p++ {
+		count := 0
+
 		for n%p == 0 {
-			if result != "" {
-				result += " * "
+			count++
+			n /= p
+		}
+
+		if count > 0 {
+			if result.Len() > 0 {
+				result.WriteString(" * ")
 			}
 
-			result += fmt.Sprint(p)
-			n /= p
+			if count == 1 {
+				fmt.Fprintf(&result, "%d", p)
+			} else {
+				fmt.Fprintf(&result, "%d^%d", p, count)
+			}
 		}
 	}
 
 	if n > 1 {
-		if result != "" {
-			result += " * "
+		if result.Len() > 0 {
+			result.WriteString(" * ")
 		}
-		result += fmt.Sprint(n)
+		fmt.Fprintf(&result, "%d", n)
 	}
 
-	return result
+	return result.String()
 }
 
-// IsPerfect checks whether n is a perfect number.
+// IsPerfect checks whether n equals the sum of its proper divisors.
 func IsPerfect(n int) bool {
 	if n <= 1 {
 		return false
@@ -54,8 +69,8 @@ func IsPerfect(n int) bool {
 	return sum == n
 }
 
-// integerPower calculates base raised to exp.
-func integerPower(base, exp int) int {
+// intPower calculates integer powers without math.Pow.
+func intPower(base, exp int) int {
 	result := 1
 
 	for i := 0; i < exp; i++ {
@@ -71,12 +86,12 @@ func IsArmstrong(n int) bool {
 		return false
 	}
 
-	if n == 0 {
-		return true
-	}
-
 	temp := n
 	digits := 0
+
+	if temp == 0 {
+		digits = 1
+	}
 
 	for temp > 0 {
 		digits++
@@ -88,7 +103,7 @@ func IsArmstrong(n int) bool {
 
 	for temp > 0 {
 		digit := temp % 10
-		sum += integerPower(digit, digits)
+		sum += intPower(digit, digits)
 		temp /= 10
 	}
 
@@ -96,28 +111,27 @@ func IsArmstrong(n int) bool {
 }
 
 func main() {
-	// Factorization demonstration
+	fmt.Println("Factorization:")
+
 	numbers := []int{360, 97, 1001, 1024, 1}
 
 	for _, n := range numbers {
 		fmt.Printf("%d = %s\n", n, Factorize(n))
 	}
 
-	// Perfect numbers
 	fmt.Print("\nPerfect numbers up to 10000: ")
 
 	for i := 1; i <= 10000; i++ {
 		if IsPerfect(i) {
-			fmt.Print(i, " ")
+			fmt.Printf("%d ", i)
 		}
 	}
 
-	// Armstrong numbers
 	fmt.Print("\nArmstrong numbers up to 10000: ")
 
 	for i := 1; i <= 10000; i++ {
 		if IsArmstrong(i) {
-			fmt.Print(i, " ")
+			fmt.Printf("%d ", i)
 		}
 	}
 
